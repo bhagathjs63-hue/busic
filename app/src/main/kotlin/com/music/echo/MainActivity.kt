@@ -979,7 +979,10 @@ class MainActivity : ComponentActivity() {
           val prefs = context.dataStore.data.first()
           val lastOpened = prefs[echo.music.iad1tya.constants.LastOpenedVersionCodeKey] ?: -1
           if (lastOpened < BuildConfig.VERSION_CODE) {
-            showWelcomeDialog = true
+            // The old "what's new" dialog is replaced by the BUSIC welcome screen.
+            context.dataStore.edit {
+              it[echo.music.iad1tya.constants.LastOpenedVersionCodeKey] = BuildConfig.VERSION_CODE
+            }
           }
         }
 
@@ -1031,7 +1034,7 @@ class MainActivity : ComponentActivity() {
 
         val currentTitle =
           when (navBackStackEntry?.destination?.route) {
-            Screens.Home.route -> "Echo Music"
+            Screens.Home.route -> "BUSIC"
             Screens.Search.route -> stringResource(R.string.search)
             Screens.Library.route -> stringResource(R.string.filter_library)
             Screens.ListenTogether.route -> stringResource(R.string.together)
@@ -1806,6 +1809,9 @@ class MainActivity : ComponentActivity() {
           }
         }
       }
+
+      // First-launch welcome screen (draws on top of the app until dismissed)
+      echo.music.iad1tya.ui.screens.WelcomeOverlay()
     }
   }
 

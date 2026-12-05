@@ -27,7 +27,7 @@ import echo.music.iad1tya.constants.AppFont
 import echo.music.iad1tya.constants.SelectedFontKey
 import echo.music.iad1tya.utils.rememberPreference
 
-val DefaultThemeColor = Color(0xFFED5564)
+val DefaultThemeColor = Color(0xFF5B3A9E)
 
 @Composable
 fun echomusicTheme(
@@ -44,7 +44,7 @@ fun echomusicTheme(
   val brandFont =
     remember(selectedFontValue, customFontPathValue) {
       when (AppFont.fromValue(selectedFontValue)) {
-        AppFont.SYSTEM -> FontFamily.Default
+        AppFont.SYSTEM -> CourierFontFamily
         AppFont.GOOGLE_SANS -> GoogleSansFontFamily
         AppFont.SANS_FLEX -> SansFlexFontFamily
         AppFont.OUTFIT -> OutfitFontFamily
@@ -64,9 +64,8 @@ fun echomusicTheme(
       }
     }
 
-  val useSystemDynamicColor =
-    !isMonochrome &&
-      (themeColor == DefaultThemeColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+  // Always use the BUSIC seed colors instead of the wallpaper (Material You) colors.
+  val useSystemDynamicColor = false
 
   val baseColorScheme =
     if (isMonochrome) {
@@ -100,7 +99,7 @@ fun echomusicTheme(
 
   MaterialTheme(
     colorScheme = colorScheme,
-    typography = getTypography(brandFont),
+    typography = getTypography(brandFont, brandFont),
     shapes =
       androidx.compose.material3.MaterialTheme.shapes.copy(
         extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),

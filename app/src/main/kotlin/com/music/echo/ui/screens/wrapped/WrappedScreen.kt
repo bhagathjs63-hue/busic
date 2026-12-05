@@ -351,12 +351,12 @@ fun WrappedScreen(
             ) {
               Image(
                 painter = painterResource(R.drawable.ic_launcher_nobg),
-                contentDescription = "Echo Music Logo",
+                contentDescription = "BUSIC Logo",
                 colorFilter = ColorFilter.tint(currentTheme.logoTint),
                 modifier = Modifier.size(24.dp),
               )
               Text(
-                "Echo Music",
+                "BUSIC",
                 style =
                   MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Black,
@@ -643,7 +643,7 @@ private fun IntroSlideSpotify(
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
       Text(
         text =
-          "Every beat, replay, and late-night obsession that soundtracked your life on Echo Music.",
+          "Every beat, replay, and late-night obsession that soundtracked your life on BUSIC.",
         style =
           MaterialTheme.typography.bodyLarge.copy(
             fontSize = 16.sp,

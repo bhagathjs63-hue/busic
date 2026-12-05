@@ -5,6 +5,7 @@ import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -118,6 +119,15 @@ val PlusJakartaSansFontFamily =
       weight = FontWeight.Bold,
       variationSettings = FontVariation.Settings(FontVariation.weight(700)),
     ),
+  )
+
+// Screenplay-style typewriter font (TeX Gyre Cursor, a Courier clone, GUST Font License).
+val CourierFontFamily =
+  FontFamily(
+    Font(R.font.cursor_regular, FontWeight.Normal, FontStyle.Normal),
+    Font(R.font.cursor_bold, FontWeight.Bold, FontStyle.Normal),
+    Font(R.font.cursor_italic, FontWeight.Normal, FontStyle.Italic),
+    Font(R.font.cursor_bolditalic, FontWeight.Bold, FontStyle.Italic),
   )
 
 @OptIn(ExperimentalTextApi::class)
