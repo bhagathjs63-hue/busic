@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -370,12 +371,23 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
     if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
       glassConfig.textColor
     else if (isDynamicBackground && !useGlass) androidx.compose.ui.graphics.Color.White
-    else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+    else androidx.compose.material3.MaterialTheme.colorScheme.primary
   val onPrimaryColor =
     if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
       glassConfig.textColor
     else if (isDynamicBackground && !useGlass) androidx.compose.ui.graphics.Color.Black
-    else androidx.compose.material3.MaterialTheme.colorScheme.surface
+    else androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
+  // Violet-to-cyan glowing outline (falls back to the old thin outline for glass/dynamic styles)
+  val glowBorder: androidx.compose.ui.graphics.Brush =
+    if (!useGlass && !isDynamicBackground)
+      androidx.compose.ui.graphics.Brush.horizontalGradient(
+        listOf(
+          MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
+          MaterialTheme.colorScheme.tertiary.copy(alpha = 0.75f),
+        ),
+      )
+    else androidx.compose.ui.graphics.SolidColor(outlineColor.copy(alpha = 0.3f))
+  val isPlayingNow by playerConnection.isPlaying.collectAsState()
   val outlineColor =
     if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
       glassConfig.textColor.copy(alpha = 0.5f)
@@ -471,7 +483,7 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
               } else {
                 m.clip(shape).background(bgTint)
               }
-              .border(1.dp, outlineColor.copy(alpha = 0.3f), shape)
+              .border(1.dp, glowBorder, shape)
           },
     ) {
       MiniPlayerBackgroundLayer(
@@ -497,6 +509,7 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
           mediaMetadata = mediaMetadata,
           onSurfaceColor = onSurfaceColor,
           errorColor = errorColor,
+          isPlaying = isPlayingNow,
           modifier = Modifier.weight(1f),
         )
 
@@ -605,28 +618,67 @@ private fun NewMiniPlayerThumbnail(
   }
 }
 
+/** Four tiny bouncing bars shown next to the song title while music is playing. */
+@Composable
+private fun MiniEqualizer(color: Color, modifier: Modifier = Modifier) {
+  val transition = rememberInfiniteTransition(label = "miniEq")
+  val levels =
+    (0 until 4).map { i ->
+      transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec =
+          infiniteRepeatable(
+            tween(420 + i * 130, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            RepeatMode.Reverse,
+          ),
+        label = "miniEqBar$i",
+      )
+    }
+  androidx.compose.foundation.Canvas(modifier = modifier.size(width = 16.dp, height = 12.dp)) {
+    val barWidth = size.width / 7f
+    levels.forEachIndexed { i, level ->
+      val barHeight = size.height * level.value
+      drawRoundRect(
+        color = color,
+        topLeft = Offset(i * 2f * barWidth, size.height - barHeight),
+        size = Size(barWidth, barHeight),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth / 2f),
+      )
+    }
+  }
+}
+
 @Composable
 private fun NewMiniPlayerSongInfo(
   mediaMetadata: MediaMetadata?,
   onSurfaceColor: Color,
   errorColor: Color,
   modifier: Modifier = Modifier,
+  isPlaying: Boolean = false,
 ) {
   val error by
     LocalPlayerConnection.current?.error?.collectAsState() ?: remember { mutableStateOf(null) }
 
   Column(modifier = modifier, verticalArrangement = Arrangement.Center) {
     mediaMetadata?.let { metadata ->
-      Text(
-        text = metadata.title,
-        color = onSurfaceColor,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Medium,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier =
-          Modifier.basicMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp),
-      )
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = metadata.title,
+          color = onSurfaceColor,
+          fontSize = 14.sp,
+          fontWeight = FontWeight.Medium,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier =
+            Modifier.weight(1f, fill = false)
+              .basicMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp),
+        )
+        if (isPlaying) {
+          Spacer(modifier = Modifier.width(8.dp))
+          MiniEqualizer(color = MaterialTheme.colorScheme.tertiary)
+        }
+      }
       Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -1318,7 +1370,16 @@ private fun MiniPlayerControls(
     Box(
       contentAlignment = Alignment.Center,
       modifier =
-        Modifier.size(48.dp).clip(CircleShape).clickable {
+        Modifier.size(48.dp)
+          .shadow(
+            elevation = 10.dp,
+            shape = CircleShape,
+            clip = false,
+            ambientColor = primaryColor,
+            spotColor = primaryColor,
+          )
+          .clip(CircleShape)
+          .clickable {
           if (isListenTogetherGuest) {
             playerConnection.toggleMute()
             return@clickable

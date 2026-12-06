@@ -118,6 +118,16 @@ fun FloatingNavigationToolbar(
     )
 
   val outlineColor = androidx.compose.material3.MaterialTheme.colorScheme.outline
+  val glowBorder =
+    if (LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR))
+      androidx.compose.ui.graphics.SolidColor(outlineColor.copy(alpha = 0.3f))
+    else
+      androidx.compose.ui.graphics.Brush.horizontalGradient(
+        listOf(
+          MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+          MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f),
+        ),
+      )
   val glassConfig = LocalGlassEffectConfig.current
   val useGlass = glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
 
@@ -138,7 +148,7 @@ fun FloatingNavigationToolbar(
       }
       .border(
         1.dp,
-        outlineColor.copy(alpha = 0.3f),
+        glowBorder,
         androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
       )
 
@@ -250,6 +260,11 @@ private fun ToolbarItemsContainer(
               .background(
                 color = floatingToolbarSelectedItemContainerColor(pureBlack),
                 shape = RoundedCornerShape(24.dp),
+              )
+              .border(
+                1.dp,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                RoundedCornerShape(24.dp),
               ),
         )
       }
@@ -609,12 +624,12 @@ private fun floatingToolbarFabContentColor(pureBlack: Boolean): Color {
 
 @Composable
 private fun floatingToolbarSelectedItemContainerColor(pureBlack: Boolean): Color {
-  return MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  return MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
 }
 
 @Composable
 private fun floatingToolbarSelectedItemContentColor(pureBlack: Boolean): Color {
-  return MaterialTheme.colorScheme.onSurface
+  return MaterialTheme.colorScheme.primary
 }
 
 @Composable
