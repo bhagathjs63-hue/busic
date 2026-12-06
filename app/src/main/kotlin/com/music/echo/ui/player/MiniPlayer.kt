@@ -377,16 +377,6 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
       glassConfig.textColor
     else if (isDynamicBackground && !useGlass) androidx.compose.ui.graphics.Color.Black
     else androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
-  // Violet-to-cyan glowing outline (falls back to the old thin outline for glass/dynamic styles)
-  val glowBorder: androidx.compose.ui.graphics.Brush =
-    if (!useGlass && !isDynamicBackground)
-      androidx.compose.ui.graphics.Brush.horizontalGradient(
-        listOf(
-          MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
-          MaterialTheme.colorScheme.tertiary.copy(alpha = 0.75f),
-        ),
-      )
-    else androidx.compose.ui.graphics.SolidColor(outlineColor.copy(alpha = 0.3f))
   val isPlayingNow by playerConnection.isPlaying.collectAsState()
   val outlineColor =
     if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
@@ -400,6 +390,16 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
     else if (isDynamicBackground && !useGlass) androidx.compose.ui.graphics.Color.White
     else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
   val errorColor = MaterialTheme.colorScheme.error
+  // Violet-to-cyan glowing outline (falls back to the old thin outline for glass/dynamic styles)
+  val glowBorder: androidx.compose.ui.graphics.Brush =
+    if (!useGlass && !isDynamicBackground)
+      androidx.compose.ui.graphics.Brush.horizontalGradient(
+        listOf(
+          MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
+          MaterialTheme.colorScheme.tertiary.copy(alpha = 0.75f),
+        ),
+      )
+    else androidx.compose.ui.graphics.SolidColor(outlineColor.copy(alpha = 0.3f))
 
   Box(
     modifier =
